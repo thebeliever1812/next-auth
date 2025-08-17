@@ -17,7 +17,7 @@ import { toast } from 'sonner'
 import { useRouter } from 'next/navigation'
 
 interface FormData {
-    username: string;
+    fullName: string;
     email: string;
     password: string
 }
@@ -25,15 +25,31 @@ interface FormData {
 const SignUpForm = () => {
     const [isSubmittingForm, setIsSubmittingForm] = useState(false)
     const router = useRouter()
-    const form = useForm<FormData>()
+
+    const form = useForm<FormData>({
+        defaultValues: {
+            fullName: '',
+            email: '',
+            password: ''
+        }
+    })
+
     function onSubmit(data: FormData) {
         setIsSubmittingForm(true)
+
         axios.post('/api/sign-up', data).then((response) => {
             toast.success(response.data.message)
             router.replace('/sign-in')
         }).catch((error) => {
-            const axiosError = 
-        })
+            console.log(error)
+            if (error.response) {
+                toast.error(error.response?.data?.message)
+            } else if (error.request) {
+                toast.error('No response from server')
+            } else {
+                toast.error('Server error')
+            }
+        }).finally(() => setIsSubmittingForm(false))
     }
     return (
         <div className='w-full max-w-xl'>
@@ -41,12 +57,12 @@ const SignUpForm = () => {
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
                     <FormField
                         control={form.control}
-                        name="username"
+                        name="fullName"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Username</FormLabel>
+                                <FormLabel>Full Name</FormLabel>
                                 <FormControl>
-                                    <Input placeholder="Enter username" {...field} />
+                                    <Input placeholder="Enter full name" {...field} />
                                 </FormControl>
                                 <FormDescription>
                                     This is your public display name.
@@ -70,7 +86,7 @@ const SignUpForm = () => {
                     />
                     <FormField
                         control={form.control}
-                        name="username"
+                        name="password"
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>Password</FormLabel>
@@ -81,7 +97,7 @@ const SignUpForm = () => {
                             </FormItem>
                         )}
                     />
-                    <Button type="submit">Submit</Button>
+                    <Button type="submit">{isSubmittingForm ? "Submitting" : "Submit"}</Button>
                 </form>
             </Form>
         </div>
